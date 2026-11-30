@@ -4,6 +4,8 @@
 #include <KPluginMetaData>
 #include <KUser>
 #include <QAction>
+#include <QAbstractItemModel>
+#include <QPersistentModelIndex>
 #include <QIcon>
 #include <QMenu>
 #include <QQuickItem>
@@ -51,6 +53,14 @@ void SessionApplet::openMenu(QQuickItem *anchor, QObject *model, const QVariantL
 
     m_menu->clear();
     const QPointer<QObject> guard(model);
+    auto *source = qobject_cast<QAbstractItemModel *>(model);
+    if (!source) return;
+    const auto roles = source->roleNames();
+    const int groupRole = roles.key(QByteArrayLiteral("group"), -1);
+    const int disabledRole = roles.key(QByteArrayLiteral("disabled"), -1);
+    QString previousGroup;
+    connect(source, &QAbstractItemModel::modelAboutToBeReset, this, &SessionApplet::closeMenu, Qt::UniqueConnection);
+    connect(source, &QAbstractItemModel::rowsAboutToBeRemoved, this, &SessionApplet::closeMenu, Qt::UniqueConnection);
     for (const QVariant &entry : entries) {
         const QVariantMap item = entry.toMap();
         QString text = item.value(QStringLiteral("text")).toString();
@@ -59,19 +69,28 @@ void SessionApplet::openMenu(QQuickItem *anchor, QObject *model, const QVariantL
                 m_menu->addSeparator();
             continue;
         }
+        const QModelIndex index = source->index(item.value(QStringLiteral("row")).toInt(), 0);
+        if (!index.isValid()) continue;
+        const QString group = groupRole >= 0 ? index.data(groupRole).toString() : QString();
+        if (!previousGroup.isEmpty() && !group.isEmpty() && previousGroup != group
+            && !m_menu->isEmpty() && !m_menu->actions().constLast()->isSeparator()) {
+            m_menu->addSeparator();
+        }
+        previousGroup = group;
         text.replace(QLatin1Char('&'), QStringLiteral("&&"));
         QAction *action = m_menu->addAction(text);
+        if (disabledRole >= 0) action->setEnabled(!index.data(disabledRole).toBool());
         const QVariant icon = item.value(QStringLiteral("icon"));
         if (showIcons) {
             action->setIcon(icon.canConvert<QIcon>() ? icon.value<QIcon>() : QIcon::fromTheme(icon.toString()));
         }
-        const int row = item.value(QStringLiteral("row")).toInt();
-        connect(action, &QAction::triggered, this, [guard, row] {
-            if (!guard) return;
+        const QPersistentModelIndex persistent(index);
+        connect(action, &QAction::triggered, this, [guard, persistent, disabledRole] {
+            if (!guard || !persistent.isValid() || (disabledRole >= 0 && persistent.data(disabledRole).toBool())) return;
             bool triggered = false;
             QMetaObject::invokeMethod(guard.data(), "trigger", Qt::DirectConnection,
                                       Q_RETURN_ARG(bool, triggered),
-                                      Q_ARG(int, row),
+                                      Q_ARG(int, persistent.row()),
                                       Q_ARG(QString, QString()),
                                       Q_ARG(QVariant, QVariant()));
         });
