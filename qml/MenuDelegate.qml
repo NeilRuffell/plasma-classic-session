@@ -14,7 +14,7 @@ AbstractButton {
     id: controlRoot
 
     property bool menuIsOpen: false
-    property string leadingIcon: ""
+    property string trailingIcon: ""
     property int requestedIconSize: 0
 
     signal activated()
@@ -73,7 +73,7 @@ AbstractButton {
     TextMetrics {
         id: labelMetrics
         font: nativeItem.font
-        text: controlRoot.iconTextPrefix + controlRoot.Kirigami.MnemonicData.plainTextLabel
+        text: controlRoot.Kirigami.MnemonicData.plainTextLabel + controlRoot.iconTextSuffix
     }
 
     TextMetrics {
@@ -87,18 +87,17 @@ AbstractButton {
         font: nativeItem.font
     }
 
-    readonly property real distributionIconSize: requestedIconSize > 0
+    readonly property real panelIconSize: requestedIconSize > 0
         ? requestedIconSize : Kirigami.Units.iconSizes.sizeForLabels
-    readonly property real distributionIconSpace: leadingIcon.length > 0
-        ? distributionIconSize + Kirigami.Units.smallSpacing
+    readonly property real panelIconSpace: trailingIcon.length > 0
+        ? panelIconSize + (controlRoot.Kirigami.MnemonicData.plainTextLabel.length > 0
+            ? Math.max(2, Math.round(iconSpaceMetrics.advanceWidth / 2)) : 0)
         : 0
 
-    // Qt draws a centered text-only menubar item. Font-measured nonbreaking
-    // spaces reserve the leading icon slot within that text layout, rather
-    // than adding an equally large empty slot on the trailing side.
-    readonly property string iconTextPrefix: distributionIconSpace > 0
-        ? (mirrored ? "\u200f" : "\u200e")
-            + "\u00a0".repeat(Math.ceil(distributionIconSpace / Math.max(1, iconSpaceMetrics.advanceWidth)))
+    // Reserve the trailing icon in the native text layout. The direction
+    // mark preceding the label keeps the slot at its logical trailing edge.
+    readonly property string iconTextSuffix: panelIconSpace > 0
+        ? "\u00a0".repeat(Math.ceil(panelIconSpace / Math.max(1, iconSpaceMetrics.advanceWidth)))
         : ""
 
     Accessible.description: i18nc("@info:usagetip", "Open a menu")
@@ -107,7 +106,8 @@ AbstractButton {
         id: nativeItem
         control: controlRoot
         elementType: "menubaritem"
-        text: controlRoot.iconTextPrefix + controlRoot.Kirigami.MnemonicData.mnemonicLabel
+        text: (controlRoot.mirrored ? "\u200f" : "\u200e")
+            + controlRoot.Kirigami.MnemonicData.mnemonicLabel + controlRoot.iconTextSuffix
         hints: ({ "showUnderlined": controlRoot.Kirigami.MnemonicData.active })
         active: true
         enabled: controlRoot.enabled
@@ -115,28 +115,28 @@ AbstractButton {
         selected: controlRoot.menuState !== MenuDelegate.State.Rest
         sunken: controlRoot.menuState === MenuDelegate.State.Down
 
-        // Include the leading icon reservation only once in the native size hint.
+        // Include the trailing icon reservation only once in the native size hint.
         contentWidth: Math.ceil(labelMetrics.advanceWidth)
         contentHeight: Math.ceil(Math.max(menuFontMetrics.height,
-            controlRoot.distributionIconSpace > 0 ? controlRoot.distributionIconSize : 0))
+            controlRoot.panelIconSpace > 0 ? controlRoot.panelIconSize : 0))
     }
 
     // The native StyleItem paints the entire heading and its text. This
-    // overlay adds only the optional distribution icon, never a second label.
+    // overlay adds only the session icon, never a second label.
     contentItem: Item {
         Kirigami.Icon {
             id: menuIcon
-            visible: controlRoot.leadingIcon.length > 0
-            source: controlRoot.leadingIcon
-            width: controlRoot.distributionIconSize
+            visible: controlRoot.trailingIcon.length > 0
+            source: controlRoot.trailingIcon
+            width: controlRoot.panelIconSize
             height: width
             anchors.verticalCenter: parent.verticalCenter
 
             readonly property real nativeMargin: Math.max(0,
                 (nativeItem.implicitWidth - nativeItem.contentWidth) / 2)
             x: controlRoot.mirrored
-                ? parent.width - width - nativeMargin
-                : nativeMargin
+                ? nativeMargin
+                : parent.width - width - nativeMargin
         }
     }
 }
