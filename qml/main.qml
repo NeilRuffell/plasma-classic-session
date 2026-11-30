@@ -39,7 +39,8 @@ PlasmoidItem {
                 icon: sessionModel.data(sessionModel.index(row, 0), Qt.DecorationRole)
             })
         }
-        if (menuAnchor) Plasmoid.openMenu(menuAnchor, sessionModel, entries, Plasmoid.configuration.showMenuIcons)
+        if (menuAnchor) Plasmoid.openMenu(menuAnchor, sessionModel, entries, Plasmoid.configuration.showMenuIcons,
+                                         Plasmoid.configuration.menuIconSize, Plasmoid.configuration.menuFontPercent)
     }
 
     fullRepresentation: MenuDelegate {
