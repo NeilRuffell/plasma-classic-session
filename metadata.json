@@ -1,0 +1,21 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Neil Ruffell"
+      }
+    ],
+    "Category": "System Information",
+    "Description": "Classic Ubuntu-inspired session menu using native Qt Widgets and KDE session actions",
+    "EnabledByDefault": true,
+    "Icon": "system-shutdown",
+    "Id": "org.local.plasma.classicsession",
+    "License": "GPL-2.0-or-later",
+    "Name": "Classic Session Menu",
+    "Version": "0.1.0",
+    "Website": "https://github.com/NeilRuffell/plasma-classic-session",
+    "BugReportUrl": "https://github.com/NeilRuffell/plasma-classic-session/issues"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
