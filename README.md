@@ -1,6 +1,6 @@
 # Plasma Classic Session
 
-An Ubuntu 9.04-inspired Plasma 6 session applet using a real Qt Widgets QMenu and the installed Plasma Kicker SystemModel for session and power actions. The account name comes from KUser. Panel text and popup menus follow the active Qt application style. The power icon, account name visibility, panel icon size, and menu icons are configurable.
+An Ubuntu 9.04-inspired Plasma 6 session applet using a real Qt Widgets QMenu and the installed Plasma Kicker SystemModel for session and power actions. The account name comes from KUser. Panel text and popup menus follow the active Qt application style. The power icon, account name visibility, panel icon size, menu icon visibility, dropdown icon size and relative dropdown font size are configurable. HumanQt supports the scoped menu icon metric; other styles may honor Qt's scoped icon-size hint.
 
 The initial implementation preserves the session model's action order and availability rather than replacing Plasma's action backend. The historical visual details, popup placement and runtime behavior still require testing.
 
