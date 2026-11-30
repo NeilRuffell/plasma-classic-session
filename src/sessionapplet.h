@@ -19,7 +19,7 @@ public:
     ~SessionApplet() override;
     QString accountName() const;
     bool menuOpen() const;
-    Q_INVOKABLE void openMenu(QQuickItem *anchor, QObject *model, const QVariantList &entries, bool showIcons);
+    Q_INVOKABLE void openMenu(QQuickItem *anchor, QObject *model, const QVariantList &entries, bool showIcons, int iconSize, int fontPercent);
     Q_INVOKABLE void closeMenu();
 
 Q_SIGNALS:
