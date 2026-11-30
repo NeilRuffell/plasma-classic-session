@@ -4,6 +4,11 @@
 #include <KPluginMetaData>
 #include <KUser>
 #include <QAction>
+#include <QApplication>
+#include <QCoreApplication>
+#include <QEvent>
+#include <QFont>
+#include <QStyle>
 #include <QAbstractItemModel>
 #include <QPersistentModelIndex>
 #include <QIcon>
@@ -46,12 +51,32 @@ void SessionApplet::closeMenu()
     if (m_menu) m_menu->hide();
 }
 
-void SessionApplet::openMenu(QQuickItem *anchor, QObject *model, const QVariantList &entries, bool showIcons)
+void SessionApplet::openMenu(QQuickItem *anchor, QObject *model, const QVariantList &entries, bool showIcons, int iconSize, int fontPercent)
 {
     if (!anchor || !anchor->window() || !anchor->window()->screen() || !model || !m_menu) return;
     if (m_menu->isVisible()) return;
 
     m_menu->clear();
+    iconSize = iconSize >= 8 && iconSize <= 64 ? iconSize : 0;
+    fontPercent = qBound(100, fontPercent, 200);
+    if (m_menu->property("menuIconSize").toInt() != iconSize) {
+        m_menu->setStyleSheet(QString());
+        m_menu->setProperty("menuIconSize", iconSize);
+        QEvent change(QEvent::StyleChange);
+        QCoreApplication::sendEvent(m_menu.data(), &change);
+        if (iconSize > 0 && m_menu->style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, m_menu.data()) != iconSize) {
+            m_menu->setStyleSheet(QStringLiteral("QMenu { icon-size: %1px; }").arg(iconSize));
+        }
+    }
+    if (fontPercent == 100) {
+        m_menu->setFont(QFont());
+    } else {
+        QFont font = QApplication::font("QMenu");
+        const qreal factor = fontPercent / 100.0;
+        if (font.pointSizeF() > 0) font.setPointSizeF(font.pointSizeF() * factor);
+        else if (font.pixelSize() > 0) font.setPixelSize(qMax(1, qRound(font.pixelSize() * factor)));
+        m_menu->setFont(font);
+    }
     const QPointer<QObject> guard(model);
     auto *source = qobject_cast<QAbstractItemModel *>(model);
     if (!source) return;
