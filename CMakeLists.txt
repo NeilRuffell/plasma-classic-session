@@ -7,7 +7,7 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs6)
 include(KDECMakeSettings)
 find_package(Qt6 6.6 REQUIRED COMPONENTS Core Widgets Quick)
-find_package(KF6 6.0 REQUIRED COMPONENTS CoreAddons)
+find_package(KF6 6.0 REQUIRED COMPONENTS CoreAddons Config)
 find_package(Plasma 6.0 REQUIRED)
 plasma_add_applet(org.local.plasma.classicsession
     QML_SOURCES qml/main.qml qml/MenuDelegate.qml qml/config.qml qml/configGeneral.qml
